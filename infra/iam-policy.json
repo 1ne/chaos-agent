@@ -1,0 +1,56 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "FISReadAndStart",
+      "Effect": "Allow",
+      "Action": [
+        "fis:ListExperimentTemplates",
+        "fis:GetExperimentTemplate",
+        "fis:ListExperiments",
+        "fis:GetExperiment",
+        "fis:StartExperiment",
+        "fis:StopExperiment",
+        "fis:ListActions"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "CloudWatchReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:DescribeAlarmHistory",
+        "cloudwatch:GetMetricStatistics",
+        "cloudwatch:GetMetricData"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "RDSReadOnlyForRPO",
+      "Effect": "Allow",
+      "Action": ["rds:DescribeDBClusters", "rds:DescribeDBInstances"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "BedrockInvoke",
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+      "Resource": [
+        "arn:aws:bedrock:*::foundation-model/anthropic.claude-opus-4-7*",
+        "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-4-5-*",
+        "arn:aws:bedrock:*::inference-profile/us.anthropic.claude-opus-4-7*",
+        "arn:aws:bedrock:*::inference-profile/us.anthropic.claude-haiku-4-5-*"
+      ]
+    },
+    {
+      "Sid": "PassRoleForFISIfNeeded",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": { "iam:PassedToService": "fis.amazonaws.com" }
+      }
+    }
+  ]
+}

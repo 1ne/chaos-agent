@@ -1,0 +1,67 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.local
+.artifacts/
+node_modules/
+dist/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.DS_Store
+.claude/
+.idea/
+.vscode/
+*.swp
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+.terraform.lock.hcl
+
+# CDK
+cdk.out/
+
+# Build artifacts
+*.zip
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+dist/
+build/
+
+# IDE / OS
+.DS_Store
+.vscode/
+.idea/
+.claude/
+
+# Local env / artifacts
+.env
+.artifacts/
+*.db
+*.sqlite
+
+# CDK
+cdk.out/

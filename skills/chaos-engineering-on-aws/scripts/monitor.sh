@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# monitor.sh — Chaos engineering experiment metric collection script
+# Auto-generated and executed by chaos-engineering-on-aws Skill Step 5
+# Usage: nohup ./monitor.sh &
+#
+# Variables to replace (filled in by Agent at generation time):
+#   EXPERIMENT_ID  — FIS experiment ID (optional; omit for Chaos Mesh experiments)
+#   NAMESPACE      — CloudWatch metric namespace
+#   METRIC_NAMES   — List of metrics to collect
+#   DIMENSIONS     — Metric dimensions
+#   REGION         — AWS region
+#   OUTPUT_FILE    — Output file path
+#   INTERVAL       — Collection interval in seconds (default 15)
+#   DURATION       — Max collection duration in seconds (0 = unlimited, stop via SIGTERM)
+
+set -euo pipefail
+
+EXPERIMENT_ID="${EXPERIMENT_ID:-}"
+if [[ -z "$EXPERIMENT_ID" ]]; then
+  echo "[monitor] WARNING: EXPERIMENT_ID not set — FIS status checks disabled (Chaos Mesh mode)" >&2
+  echo "[monitor] Metric collection will continue; stop via SIGTERM or DURATION timeout" >&2
+fi
+NAMESPACE="${NAMESPACE:?'NAMESPACE not set'}"
+REGION="${REGION:?'REGION not set — pass AWS_DEFAULT_REGION or set REGION env var'}"
+OUTPUT_FILE="${OUTPUT_FILE:-output/monitoring/step5-metrics.jsonl}"
+OUTPUT_DIR="${OUTPUT_DIR:-output}"
+# Default 15s balances data density vs CloudWatch API limits (50 TPS).
+# For long experiments (>30min), set INTERVAL=30 or INTERVAL=60 to reduce API calls.
+INTERVAL="${INTERVAL:-15}"
+DURATION="${DURATION:-0}"  # 0 = unlimited (stop via SIGTERM or FIS completion)
+
+# Custom metrics support
+CUSTOM_METRICS_FILE="${CUSTOM_METRICS_FILE:-}"
+
+if [[ -n "$CUSTOM_METRICS_FILE" && -f "$CUSTOM_METRICS_FILE" ]]; then
+  echo "[monitor] Loading custom metrics from $CUSTOM_METRICS_FILE" >&2
+fi
+
+# Ensure output directory exists
+mkdir -p "$(dirname "$OUTPUT_FILE")"
+
+echo "[monitor] Started at $(date -u +%FT%TZ), interval=${INTERVAL}s" >&2
+if [[ -n "$EXPERIMENT_ID" ]]; then
+  echo "[monitor] Experiment: $EXPERIMENT_ID (FIS mode)" >&2
+else
+  echo "[monitor] No EXPERIMENT_ID — metrics-only mode" >&2
+fi
+echo "[monitor] Output: $OUTPUT_FILE" >&2
+[[ "$DURATION" -gt 0 ]] && echo "[monitor] Duration limit: ${DURATION}s" >&2
+MONITOR_START=$(date +%s)
+
+SAMPLE_COUNT=0
+while true; do
+    TIMESTAMP=$(date -u +%FT%TZ)
+
+    # Check FIS experiment status (skip if no EXPERIMENT_ID)
+    if [[ -n "$EXPERIMENT_ID" ]]; then
+        EXP_STATUS=$(aws fis get-experiment \
+            --id "$EXPERIMENT_ID" \
+            --region "$REGION" \
+            --query 'experiment.state.status' \
+            --output text 2>/dev/null || echo "UNKNOWN")
+    else
+        EXP_STATUS="N/A"
+    fi
+
+    # Collect CloudWatch metrics
+    END_TIME=$(date -u +%FT%TZ)
+    START_TIME=$(date -u -d "-${INTERVAL} seconds" +%FT%TZ 2>/dev/null || date -u -v-${INTERVAL}S +%FT%TZ)
+
+    # Agent fills in specific metric queries at generation time
+    if [[ ! -f "output/monitoring/metric-queries.json" ]]; then
+        echo "{\"ts\":\"$TIMESTAMP\",\"type\":\"warning\",\"message\":\"output/monitoring/metric-queries.json not found — skipping CloudWatch metric collection for this interval\"}" >> "$OUTPUT_FILE"
+        METRICS_JSON='{"MetricDataResults":[]}'
+    else
+        METRICS_JSON=$(timeout 30 aws cloudwatch get-metric-data \
+            --region "$REGION" \
+            --start-time "$START_TIME" \
+            --end-time "$END_TIME" \
+            --metric-data-queries file://output/monitoring/metric-queries.json \
+            --output json 2>/dev/null || echo '{"MetricDataResults":[]}')
+    fi
+
+    # Write to JSONL
+    jq -cn \
+        --arg ts "$TIMESTAMP" \
+        --arg status "$EXP_STATUS" \
+        --argjson metrics "$METRICS_JSON" \
+        '{timestamp: $ts, experiment_status: $status, metrics: $metrics.MetricDataResults}' \
+        >> "$OUTPUT_FILE"
+
+    # Collect custom metrics if configured
+    if [[ -n "$CUSTOM_METRICS_FILE" && -f "$CUSTOM_METRICS_FILE" ]]; then
+      while IFS='|' read -r ns mn dn dv st; do
+        [[ "$ns" == "#"* || -z "$ns" ]] && continue
+        CUSTOM_RESULT=$(aws cloudwatch get-metric-statistics \
+          --namespace "$ns" \
+          --metric-name "$mn" \
+          --dimensions "Name=$dn,Value=$dv" \
+          --statistics "$st" \
+          --start-time "$START_TIME" \
+          --end-time "$END_TIME" \
+          --period "$INTERVAL" \
+          --region "$REGION" \
+          --output json 2>/dev/null || echo '{}')
+        echo "{\"ts\":\"$TIMESTAMP\",\"type\":\"custom\",\"namespace\":\"$ns\",\"metric\":\"$mn\",\"data\":$CUSTOM_RESULT}" >> "$OUTPUT_FILE"
+      done < "$CUSTOM_METRICS_FILE"
+    fi
+
+    echo "[monitor] $TIMESTAMP status=$EXP_STATUS" >&2
+
+    # Write monitor heartbeat (Agent can poll this to check monitor health)
+    SAMPLE_COUNT=$((SAMPLE_COUNT + 1))
+    echo "{\"last_collect\":\"$TIMESTAMP\",\"status\":\"$EXP_STATUS\",\"samples\":$SAMPLE_COUNT}" \
+        > "$OUTPUT_DIR/monitoring/monitor-status.json"
+
+    # Update dashboard if script exists
+    if [[ -f "scripts/update-dashboard.sh" ]]; then
+        OUTPUT_DIR="$OUTPUT_DIR" bash scripts/update-dashboard.sh 2>/dev/null || true
+    fi
+
+    # Exit if FIS experiment ended
+    if [[ -n "$EXPERIMENT_ID" ]]; then
+        case "$EXP_STATUS" in
+            completed|failed|stopped|cancelled)
+                echo "[monitor] Experiment $EXP_STATUS, stopping monitor." >&2
+                break
+                ;;
+        esac
+    fi
+
+    # Exit if duration limit reached
+    if [[ "$DURATION" -gt 0 ]]; then
+        local_elapsed=$(( $(date +%s) - MONITOR_START ))
+        if (( local_elapsed >= DURATION )); then
+            echo "[monitor] Duration limit ${DURATION}s reached, stopping." >&2
+            break
+        fi
+    fi
+
+    sleep "$INTERVAL"
+done
+
+echo "[monitor] Finished at $(date -u +%FT%TZ)" >&2

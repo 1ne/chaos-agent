@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "aws-fis": {
+      "command": "uvx",
+      "args": ["aws-fis-mcp"],
+      "env": {
+        "AWS_PROFILE": "default",
+        "AWS_REGION": "us-east-1"
+      }
+    },
+    "chaos-mesh": {
+      "command": "python",
+      "args": ["-m", "chaos_mesh_mcp.server"]
+    }
+  }
+}

@@ -1,0 +1,108 @@
+<mxfile host="app.diagrams.net" agent="chaos-agent" version="22.0.0">
+  <diagram id="chaos-agent-arch" name="chaos-agent">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="chaos-agent — Architecture" style="text;html=1;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="600" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="LangGraph orchestrator · AWS FIS · Bedrock · CloudWatch · React UI" style="text;html=1;fontSize=12;fontStyle=2;align=left;fontColor=#666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="50" width="600" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- USER + UI -->
+        <mxCell id="user" value="SRE / on-call" style="shape=actor;html=1;align=center;verticalAlign=top;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="60" y="120" width="40" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ui" value="React + Vite UI&#10;localhost:5173" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;" vertex="1" parent="1">
+          <mxGeometry x="160" y="120" width="180" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- API -->
+        <mxCell id="api" value="FastAPI (api/main.py)&#10;REST + SSE&#10;:8787" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=center;" vertex="1" parent="1">
+          <mxGeometry x="400" y="120" width="200" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- LangGraph orchestrator container -->
+        <mxCell id="lg-box" value="LangGraph orchestrator (agent/graph.py)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666;dashed=1;verticalAlign=top;fontStyle=1;align=left;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="660" y="100" width="700" height="280" as="geometry" />
+        </mxCell>
+        <mxCell id="n-plan"      value="plan&#10;(Opus 4.7)"        style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="680" y="150" width="100" height="50" as="geometry"/></mxCell>
+        <mxCell id="n-pre"       value="preflight"               style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="800" y="150" width="100" height="50" as="geometry"/></mxCell>
+        <mxCell id="n-base"      value="baseline"                style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="920" y="150" width="100" height="50" as="geometry"/></mxCell>
+        <mxCell id="n-gate"      value="approval_gate&#10;(HITL halt)"   style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1040" y="150" width="120" height="50" as="geometry"/></mxCell>
+        <mxCell id="n-inject"    value="inject&#10;fis:StartExperiment" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="680" y="240" width="140" height="50" as="geometry"/></mxCell>
+        <mxCell id="n-obs"       value="observe&#10;(Haiku 4.5)"      style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="840" y="240" width="100" height="50" as="geometry"/></mxCell>
+        <mxCell id="n-rec"       value="recover"                 style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="960" y="240" width="100" height="50" as="geometry"/></mxCell>
+        <mxCell id="n-an"        value="analyze&#10;(Opus 4.7)"      style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="1080" y="240" width="120" height="50" as="geometry"/></mxCell>
+        <mxCell id="n-rep"       value="report"                  style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="1220" y="240" width="100" height="50" as="geometry"/></mxCell>
+        <mxCell id="n-edge1" style="endArrow=classic;html=1;" edge="1" parent="1" source="n-plan" target="n-pre"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n-edge2" style="endArrow=classic;html=1;" edge="1" parent="1" source="n-pre" target="n-base"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n-edge3" style="endArrow=classic;html=1;" edge="1" parent="1" source="n-base" target="n-gate"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n-edge4" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1" source="n-gate" target="n-inject"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1100" y="220"/><mxPoint x="750" y="220"/></Array></mxGeometry></mxCell>
+        <mxCell id="n-edge5" style="endArrow=classic;html=1;" edge="1" parent="1" source="n-inject" target="n-obs"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n-edge6" style="endArrow=classic;html=1;" edge="1" parent="1" source="n-obs" target="n-rec"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n-edge7" style="endArrow=classic;html=1;" edge="1" parent="1" source="n-rec" target="n-an"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n-edge8" style="endArrow=classic;html=1;" edge="1" parent="1" source="n-an" target="n-rep"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Persistence + bus -->
+        <mxCell id="store" value="ExperimentState store&#10;(SQLite → DynamoDB on AgentCore)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="400" y="240" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="bus" value="EventBus (SSE)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="400" y="350" width="200" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- AWS services -->
+        <mxCell id="aws-box" value="AWS · us-east-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffce0;strokeColor=#b8a800;dashed=1;verticalAlign=top;fontStyle=1;align=left;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="60" y="450" width="1500" height="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="bedrock"   value="Amazon Bedrock&#10;Claude Opus 4.7&#10;Claude Haiku 4.5"  style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="100"  y="500" width="180" height="80" as="geometry"/></mxCell>
+        <mxCell id="fis"       value="AWS Fault Injection&#10;Service"        style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1"><mxGeometry x="320"  y="500" width="180" height="80" as="geometry"/></mxCell>
+        <mxCell id="cw"        value="Amazon CloudWatch&#10;Alarms · Metrics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="540"  y="500" width="180" height="80" as="geometry"/></mxCell>
+        <mxCell id="rds"       value="Amazon RDS / Aurora&#10;(replica lag → RPO)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;dashed=1;" vertex="1" parent="1"><mxGeometry x="760"  y="500" width="180" height="80" as="geometry"/></mxCell>
+        <mxCell id="s3"        value="Amazon S3&#10;FIS-native PDF reports" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="980"  y="500" width="180" height="80" as="geometry"/></mxCell>
+        <mxCell id="agentcore" value="Bedrock AgentCore Runtime&#10;(target hosting)"  style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;" vertex="1" parent="1"><mxGeometry x="1200" y="500" width="220" height="80" as="geometry"/></mxCell>
+
+        <!-- Target under test -->
+        <mxCell id="target-box" value="Target under test (Terraform — sample)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;dashed=1;verticalAlign=top;fontStyle=1;align=left;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="80" y="610" width="1180" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="t-ec2"  value="EC2 t4g.nano × 2&#10;sre-chaos-web-N"     style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff;strokeColor=#d79b00;" vertex="1" parent="1"><mxGeometry x="120"  y="650" width="180" height="60" as="geometry"/></mxCell>
+        <mxCell id="t-lam"  value="Lambda&#10;sre-chaos-order-processor"     style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff;strokeColor=#d79b00;" vertex="1" parent="1"><mxGeometry x="320"  y="650" width="180" height="60" as="geometry"/></mxCell>
+        <mxCell id="t-ddb"  value="DynamoDB&#10;sre-chaos-orders (5 WCU)"   style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff;strokeColor=#d79b00;" vertex="1" parent="1"><mxGeometry x="520"  y="650" width="180" height="60" as="geometry"/></mxCell>
+        <mxCell id="t-sqs"  value="SQS&#10;sre-chaos-order-queue + DLQ"      style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff;strokeColor=#d79b00;" vertex="1" parent="1"><mxGeometry x="720"  y="650" width="180" height="60" as="geometry"/></mxCell>
+        <mxCell id="t-fis-tpl" value="FIS templates&#10;cpu_stress · instance_stop&#10;network_disrupt · memory_stress" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff;strokeColor=#d79b00;" vertex="1" parent="1"><mxGeometry x="920" y="635" width="280" height="90" as="geometry"/></mxCell>
+
+        <!-- Edges from API/UI -->
+        <mxCell id="e-user" style="endArrow=classic;html=1;" edge="1" parent="1" source="user" target="ui"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-ui-api" style="endArrow=classic;html=1;" edge="1" parent="1" source="ui" target="api"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-api-lg" style="endArrow=classic;html=1;" edge="1" parent="1" source="api" target="lg-box"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-api-store" style="endArrow=classic;html=1;dashed=1;startArrow=classic;startFill=1;" edge="1" parent="1" source="api" target="store"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-bus-ui" value="SSE" style="endArrow=classic;html=1;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="bus" target="ui"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="250" y="370"/></Array></mxGeometry></mxCell>
+
+        <!-- Edges from orchestrator to AWS -->
+        <mxCell id="e-lg-bedrock" value="invokeModel" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1" source="lg-box" target="bedrock"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-lg-fis"     value="StartExperiment / GetExperiment" style="endArrow=classic;html=1;" edge="1" parent="1" source="lg-box" target="fis"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-lg-cw"      value="DescribeAlarms / GetMetricStatistics / DescribeAlarmHistory" style="endArrow=classic;html=1;" edge="1" parent="1" source="lg-box" target="cw"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-lg-rds"     value="DescribeDBClusters (when RPO enabled)" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1" source="lg-box" target="rds"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-fis-s3"     value="writes PDF report" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1" source="fis" target="s3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-fis-target" value="injects faults" style="endArrow=classic;html=1;" edge="1" parent="1" source="fis" target="target-box"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e-target-cw"  value="metrics + alarm transitions" style="endArrow=classic;html=1;" edge="1" parent="1" source="target-box" target="cw"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Legend -->
+        <mxCell id="legend-box" value="Legend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999;verticalAlign=top;fontStyle=1;align=left;spacingLeft=10;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="1390" y="100" width="200" height="280" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg1" value="LangGraph node (LLM)"   style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="1410" y="140" width="160" height="30" as="geometry"/></mxCell>
+        <mxCell id="lg2" value="Mutating action"        style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1410" y="180" width="160" height="30" as="geometry"/></mxCell>
+        <mxCell id="lg3" value="HITL approval gate"      style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1"><mxGeometry x="1410" y="220" width="160" height="30" as="geometry"/></mxCell>
+        <mxCell id="lg4" value="Output / report"         style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1"><mxGeometry x="1410" y="260" width="160" height="30" as="geometry"/></mxCell>
+        <mxCell id="lg5" value="Feature-flagged off"     style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;dashed=1;" vertex="1" parent="1"><mxGeometry x="1410" y="300" width="160" height="30" as="geometry"/></mxCell>
+        <mxCell id="lg6" value="UI / external"           style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1"><mxGeometry x="1410" y="340" width="160" height="30" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

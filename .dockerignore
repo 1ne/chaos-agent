@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node / frontend (rebuilt inside the image)
+frontend/node_modules/
+frontend/dist/
+
+# Local runtime artifacts and secrets
+.artifacts/
+.env
+.env.local
+
+# IaC state & caches (never belong in the image)
+infra/terraform/.terraform/
+infra/terraform/*.tfstate*
+infra/cdk/node_modules/
+infra/cdk/cdk.out/
+
+# VCS / editor / OS
+.git/
+.idea/
+.vscode/
+.DS_Store
